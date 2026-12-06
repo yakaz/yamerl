@@ -57,6 +57,10 @@
 
 tags() -> [?TAG].
 
+try_construct_token(_Constr, _Node,
+  #yamerl_scalar{tag = #yamerl_tag{uri = {non_specific, "?"}}, text = [C | _]})
+  when C =/= $+, C =/= $-, (C < $0 orelse C > $9) ->
+    unrecognized;
 try_construct_token(Constr, Node,
   #yamerl_scalar{tag = #yamerl_tag{uri = {non_specific, "?"}}} = Token) ->
     try

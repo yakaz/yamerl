@@ -3896,7 +3896,10 @@ do_queue_token(#yamerl_parser{tokens = Tokens, tks_queued = Queued,
 emit_tokens(
   #yamerl_parser{tokens = Tokens, tks_first_idx = First} = Parser) ->
     Max = max_token_idx_ready(Parser),
-    emit_tokens2(Parser, lists:reverse(Tokens), First, Max).
+    case First =< Max of
+        true -> emit_tokens2(Parser, lists:reverse(Tokens), First, Max);
+        false -> Parser
+    end.
 
 emit_tokens2(
   #yamerl_parser{last_tag = undefined,
@@ -4182,10 +4185,10 @@ next_insert_at(Insert_At, N) -> Insert_At + N.
 
 max_token_idx_ready(#yamerl_parser{ik_stack = Stack,
   tks_first_idx = First, tks_queued = Queued}) ->
-    max_token_idx_ready2(First + Queued - 1, lists:reverse(Stack)).
+    max_token_idx_ready2(First + Queued - 1, Stack).
 
-max_token_idx_ready2(_, [#impl_key{possible = true, token_idx = Idx} | _]) ->
-    Idx - 1;
+max_token_idx_ready2(_, [#impl_key{possible = true, token_idx = Idx} | Rest]) ->
+    max_token_idx_ready2(Idx - 1, Rest);
 max_token_idx_ready2(All, [_ | Rest]) ->
     max_token_idx_ready2(All, Rest);
 max_token_idx_ready2(All, []) ->
