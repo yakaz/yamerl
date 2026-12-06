@@ -52,7 +52,8 @@
 tags() -> [?TAG].
 
 try_construct_token(Constr, Node,
-  #yamerl_scalar{tag = #yamerl_tag{uri = {non_specific, "?"}}} = Token) ->
+  #yamerl_scalar{tag = #yamerl_tag{uri = {non_specific, "?"}}, text = [C | _]} = Token)
+  when C == $.; C == $+; C == $-; C >= $0, C =< $9 ->
     try
         construct_token(Constr, Node, Token)
     catch
