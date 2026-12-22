@@ -785,8 +785,10 @@ determine_token_type([$: | _] = Chars, Line, Col, Delta,
     %% JSON-like and we're in flow context.
     parse_mapping_value(Chars, Line, Col, Delta, Parser);
 determine_token_type([$:] = Chars, Line, Col, Delta,
-  #yamerl_parser{raw_eos = true} = Parser)
-  when ?IN_BLOCK_CTX(Parser) ->
+  #yamerl_parser{raw_eos = true} = Parser) ->
+    %% A ':' at the end of the stream is a mapping value indicator, in
+    %% block and flow context alike: the end-of-stream acts as a white
+    %% space, like in do_parse_flow_scalar/6.
     parse_mapping_value(Chars, Line, Col, Delta, Parser);
 
 %% Anchor and alias indicator.
